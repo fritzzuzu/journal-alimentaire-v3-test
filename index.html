@@ -27,7 +27,7 @@ button:active{transform:scale(.99)}
 .status button{width:100%;padding:10px 4px;border:1px solid var(--line);border-radius:10px;background:white;font-weight:600}.statusrow{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .status button.sel-good{background:#e3f1e6;border-color:#6da47a}.status button.sel-mid{background:#ffedd5;border-color:#f59e0b;color:#9a3412}.status button.sel-bad{background:#fee2e2;border-color:#ef4444;color:#991b1b}
 .event{border:1px solid var(--line);border-radius:11px;padding:10px;margin:8px 0}.eventhead{display:flex;justify-content:space-between;gap:8px;align-items:center}.eventactions{display:flex;gap:6px;flex-shrink:0}.event .small{margin-top:5px}.eventline{margin:5px 0;line-height:1.45}.eventline strong{color:var(--ink)}.statuspill{display:inline-block;padding:4px 8px;border-radius:8px;margin:3px 4px 3px 0;font-weight:650;font-size:13px}.statuspill.mid{background:#ffedd5;color:#9a3412;border:1px solid #f59e0b}.statuspill.bad{background:#fee2e2;color:#991b1b;border:1px solid #ef4444}.statuspill.good{background:#dcefe0;color:#245d34}.statuspill.unknown{background:#eee;color:#333}
-.wheelrow{display:grid;grid-template-columns:1fr 1.15fr 1.15fr 1fr 1fr;gap:5px}.wheelrow select{min-width:0;padding:10px 2px;text-align:center}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.hidden{display:none!important}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.hidden{display:none!important}
 .notice{background:#f0f4f1;border-radius:10px;padding:10px;font-size:13px;color:#43564b}.metric{padding:11px 0;border-bottom:1px solid var(--line)}.metrichead{display:flex;justify-content:space-between;gap:8px;font-weight:650}.bar{height:7px;background:#edf0ed;border-radius:10px;margin-top:7px;overflow:hidden}.bar>span{display:block;height:100%;background:#6e9c82}
 .daygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}.daycell{min-height:43px;border:1px solid var(--line);border-radius:9px;background:white;padding:5px 2px;text-align:center;font-size:13px}.daycell.mixed{background:#ffedd5;border-color:#f59e0b}.daycell.good{background:#e3f1e6}.daycell.bad{background:#f7e4e1}.daycell.today{outline:2px solid var(--green)}
 .modalback{position:fixed;inset:0;background:#0008;z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:10px}.modal{background:var(--bg);border-radius:18px 18px 12px 12px;max-width:700px;width:100%;max-height:92vh;overflow:auto;padding:16px}
@@ -42,7 +42,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:18px}
 <nav id="nav"><button class="active" data-tab="saisie">Saisie</button><button data-tab="jour">Ma journée</button><button data-tab="analyse">Analyses</button><button data-tab="donnees">Listes & sauvegardes</button></nav>
 <section id="saisie" class="tab">
 <div class="panel">
-<h2>Ajouter une consommation</h2><label>Date et heure</label><div class="wheelrow" id="eventWheel"><select id="eventDay" aria-label="Jour"></select><select id="eventMonth" aria-label="Mois"></select><select id="eventYear" aria-label="Année"></select><select id="eventHour" aria-label="Heure"></select><select id="eventMinute" aria-label="Minute"></select></div>
+<h2>Ajouter une consommation</h2><label>Date et heure</label><input id="eventTime" type="datetime-local"><button class="secondary" id="resetEntry" type="button" style="margin-top:8px">Réinitialiser (date, heure et perturbateurs)</button>
 <p class="small">Sélectionne des aliments précis, un plat générique ou simplement un type de repas. Tu peux combiner les approches.</p>
 <label for="genericMeal">Plat ou repas générique (facultatif)</label><input id="genericMeal" placeholder="Ex. soupe de légumes, repas au restaurant, plat préparé…">
 <p class="small">Les aliments sélectionnés et leurs perturbateurs habituels restent facultatifs.</p>
@@ -53,7 +53,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:18px}
 <div class="row" style="margin-top:12px"><button class="primary" id="saveFood">Enregistrer</button><button class="secondary" id="clearFood">Effacer</button></div>
 </div>
 <div class="panel">
-<h2>Mon état / symptômes</h2><label>Date et heure de l'observation</label><div class="wheelrow" id="obsWheel"><select id="obsDay" aria-label="Jour"></select><select id="obsMonth" aria-label="Mois"></select><select id="obsYear" aria-label="Année"></select><select id="obsHour" aria-label="Heure"></select><select id="obsMinute" aria-label="Minute"></select></div>
+<h2>Mon état / symptômes</h2><label>Date et heure de l'observation</label><input id="obsTime" type="datetime-local">
 <div id="statuses"></div><label for="notes">Remarques</label><textarea id="notes" placeholder="Événement particulier, stress, contexte..."></textarea>
 <button class="primary" id="saveObs" style="width:100%;margin-top:12px">Enregistrer mon état</button>
 </div></section>
@@ -86,9 +86,9 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:18px}
 </div>
 <div class="panel">
 <h2>Comparer deux journées</h2>
-<p class="small">Choisis une journée satisfaisante et une journée difficile dans ton journal. L'application mettra en évidence les éléments enregistrés dans les 24 heures précédentes.</p>
-<label for="compareGoodDay">Journée satisfaisante</label><select id="compareGoodDay"></select>
-<label for="compareBadDay">Journée difficile</label><select id="compareBadDay"></select>
+<p class="small">Choisis librement deux journées comportant au moins une observation, quel que soit leur niveau. L’application comparera les consommations et perturbateurs enregistrés dans les 24 heures précédant la dernière observation de chaque journée.</p>
+<label for="compareGoodDay">Première journée à comparer</label><select id="compareGoodDay"></select>
+<label for="compareBadDay">Deuxième journée à comparer</label><select id="compareBadDay"></select>
 <button class="primary" id="compareDays" style="width:100%;margin-top:10px">Comparer ces journées</button>
 <div id="manualComparison"></div>
 </div>
@@ -127,7 +127,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:18px}
 <label for="importFile">Restaurer une sauvegarde JSON</label><input type="file" id="importFile" accept="application/json">
 <p id="backupInfo" class="small"></p><div id="storageInfo" class="small"></div>
 </div></section>
-<footer>Version 3.5 · Données locales à cet appareil · Aucun compte utilisateur</footer>
+<footer>Version 3.6 · Données locales à cet appareil · Aucun compte utilisateur</footer>
 </main>
 <div id="modalRoot"></div>
 <script>
@@ -154,10 +154,8 @@ function el(id){return document.getElementById(id)}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function localISO(d=new Date()){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
 const monthNames=["Janv.","Févr.","Mars","Avr.","Mai","Juin","Juil.","Août","Sept.","Oct.","Nov.","Déc."];
-function initWheel(prefix){const opts=(id,arr)=>{el(prefix+id).innerHTML=arr.map(([v,t])=>`<option value="${v}">${t}</option>`).join("")};opts("Day",Array.from({length:31},(_,i)=>[String(i+1).padStart(2,"0"),String(i+1).padStart(2,"0")]));opts("Month",monthNames.map((n,i)=>[String(i+1).padStart(2,"0"),n]));const y=new Date().getFullYear();opts("Year",Array.from({length:17},(_,i)=>[String(y-10+i),String(y-10+i)]));opts("Hour",Array.from({length:24},(_,i)=>[String(i).padStart(2,"0"),String(i).padStart(2,"0")]));opts("Minute",Array.from({length:60},(_,i)=>[String(i).padStart(2,"0"),String(i).padStart(2,"0")]));}
-function setWheelValue(prefix,value){const d=value?new Date(value):new Date();if(Number.isNaN(d.getTime()))return;el(prefix+"Day").value=String(d.getDate()).padStart(2,"0");el(prefix+"Month").value=String(d.getMonth()+1).padStart(2,"0");el(prefix+"Year").value=String(d.getFullYear());el(prefix+"Hour").value=String(d.getHours()).padStart(2,"0");el(prefix+"Minute").value=String(d.getMinutes()).padStart(2,"0");}
-function getWheelValue(prefix){let y=+el(prefix+"Year").value,m=+el(prefix+"Month").value,d=+el(prefix+"Day").value,h=+el(prefix+"Hour").value,min=+el(prefix+"Minute").value;const last=new Date(y,m,0).getDate();d=Math.min(d,last);return `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}T${String(h).padStart(2,"0")}:${String(min).padStart(2,"0")}`;}
-function refreshEntryTimes(){const now=localISO();setWheelValue("event",now);setWheelValue("obs",now);}
+function getEntryTime(id){return el(id).value||localISO();}
+function refreshEntryTimes(){const now=localISO();el("eventTime").value=now;el("obsTime").value=now;}
 function allPerturbators(){const disabled=new Set(db.disabledPerturbators||[]);return [...new Set([...defaultPerturbators,...(db.customPerturbators||[])])].filter(x=>!disabled.has(x))}
 function foodKey(cat,name){return cat+"::"+name}
 function tagsFor(cat,name){return db.foodTags[foodKey(cat,name)]||[]}
@@ -194,8 +192,10 @@ function eventHtml(e){
  let time=new Date(e.time).toLocaleTimeString("fr-CH",{hour:"2-digit",minute:"2-digit"});
  let body="";
  if(e.type==="food"){
-  const raw=(e.items||[]).map(x=>x.name).filter(Boolean);
+  const supplements=(e.items||[]).filter(x=>String(x.category||"").toLowerCase().includes("complément")).map(x=>x.name).filter(Boolean);
+  const raw=(e.items||[]).filter(x=>!String(x.category||"").toLowerCase().includes("complément")).map(x=>x.name).filter(Boolean);
   if(raw.length)body+=`<div class="eventline"><strong>Aliments bruts :</strong> ${esc(raw.join(", "))}</div>`;
+  if(supplements.length)body+=`<div class="eventline"><strong>Compléments :</strong> ${esc(supplements.join(", "))}</div>`;
   if(e.genericMeal)body+=`<div class="eventline"><strong>Plat / repas :</strong> ${esc(e.genericMeal)}</div>`;
   if(e.medication)body+=`<div class="eventline"><strong>Médicament :</strong> ${esc(e.medication)}</div>`;
   if((e.perturbators||[]).length)body+=`<div class="eventline"><strong>Perturbateurs :</strong> ${esc(e.perturbators.join(", "))}</div>`;
@@ -208,13 +208,13 @@ function eventHtml(e){
  return `<div class="event"><div class="eventhead"><strong>${e.type==="food"?"🍽️ Consommation":"📋 Observation"} · ${time}</strong><div class="eventactions"><button class="neutral" data-edit="${e.id}">Modifier</button><button class="danger" data-del="${e.id}">×</button></div></div><div>${body||"<span class=small>—</span>"}</div></div>`
 }
 function bindEventButtons(){document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(confirm("Supprimer cet événement ?")){db.events=db.events.filter(e=>e.id!==b.dataset.del);persist();renderDay();renderCalendar();renderAnalysis()}});document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEdit(b.dataset.edit))}
-function openEdit(id){let e=db.events.find(x=>x.id===id);if(!e)return;let root=el("modalRoot");let content=`<div class="modalback"><div class="modal"><div class="row"><h2>Modifier une saisie</h2><button class="neutral" id="closeEdit">Fermer</button></div><label>Date et heure</label><div class="wheelrow" id="editWheel"><select id="editDay" aria-label="Jour"></select><select id="editMonth" aria-label="Mois"></select><select id="editYear" aria-label="Année"></select><select id="editHour" aria-label="Heure"></select><select id="editMinute" aria-label="Minute"></select></div>`;
+function openEdit(id){let e=db.events.find(x=>x.id===id);if(!e)return;let root=el("modalRoot");let content=`<div class="modalback"><div class="modal"><div class="row"><h2>Modifier une saisie</h2><button class="neutral" id="closeEdit">Fermer</button></div><label>Date et heure</label><input id="editTime" type="datetime-local" value="${esc(e.time)}">`;
 if(e.type==="food"){content+=`<p class="small">Cette modification concerne les aliments et perturbateurs enregistrés pour cette consommation.</p><label>Aliments (sélection multiple)</label><div id="editFoodList"></div><label>Perturbateurs identifiés</label><div id="editPert" class="tagchecks"></div><label>Perturbateurs suspectés</label><div id="editSus" class="tagchecks"></div><label>Plat / repas générique</label><input id="editGeneric" value="${esc(e.genericMeal||"")}"><label>Médicament</label><input id="editMed" value="${esc(e.medication||"")}">`}
 else{content+=`<div id="editStatuses"></div><label>Remarques</label><textarea id="editNotes">${esc(e.notes||"")}</textarea>`}
-content+=`<button class="primary" id="saveEdit" style="width:100%;margin-top:14px">Enregistrer les modifications</button></div></div>`;root.innerHTML=content;el("closeEdit").onclick=()=>root.innerHTML="";initWheel("edit");setWheelValue("edit",e.time);
+content+=`<button class="primary" id="saveEdit" style="width:100%;margin-top:14px">Enregistrer les modifications</button></div></div>`;root.innerHTML=content;el("closeEdit").onclick=()=>root.innerHTML="";
 if(e.type==="food"){let old=new Set((e.items||[]).map(x=>foodKey(x.category,x.name)));el("editFoodList").innerHTML=db.foods.map(c=>`<div style="margin:8px 0"><strong>${esc(c.name)}</strong><div class="chips">${c.items.map(n=>`<label style="display:inline-flex;align-items:center;gap:4px"><input type="checkbox" class="editfood" data-cat="${esc(c.name)}" data-name="${esc(n)}" ${old.has(foodKey(c.name,n))?"checked":""}>${esc(n)}</label>`).join("")}</div></div>`).join("");let p=new Set(e.perturbators||[]);el("editPert").innerHTML=allPerturbators().map(t=>`<label><input type="checkbox" class="editpert" value="${esc(t)}" ${p.has(t)?"checked":""}>${esc(t)}</label>`).join("");let sp=new Set(e.suspectedPerturbators||[]);el("editSus").innerHTML=allPerturbators().map(t=>`<label><input type="checkbox" class="editsus" value="${esc(t)}" ${sp.has(t)?"checked":""}>${esc(t)}</label>`).join("")}
 else{const disabled=new Set(db.disabledIndicators||[]);el("editStatuses").innerHTML=indicators.map((n,i)=>({n,i})).filter(x=>!disabled.has(x.n)).map(({n,i})=>`<div style="margin:12px 0"><strong>${esc(n)}</strong><div class="status statusrow" data-edit-ind="${i}">${levels.map(l=>`<button type="button" data-level="${l}" class="${normalizeLevel(e.status?.[i])===l?levelClass[l]:""}" data-selected="${normalizeLevel(e.status?.[i])===l?"true":"false"}">${l}</button>`).join("")}</div></div>`).join("");document.querySelectorAll("#editStatuses button").forEach(b=>b.onclick=()=>{b.parentElement.querySelectorAll("button").forEach(x=>{x.className="";x.dataset.selected="false"});b.className=levelClass[b.dataset.level];b.dataset.selected="true"})}
-el("saveEdit").onclick=()=>{e.time=getWheelValue("edit");if(e.type==="food"){e.items=[...document.querySelectorAll(".editfood:checked")].map(x=>({category:x.dataset.cat,name:x.dataset.name}));e.perturbators=[...document.querySelectorAll(".editpert:checked")].map(x=>x.value);e.suspectedPerturbators=[...document.querySelectorAll(".editsus:checked")].map(x=>x.value);e.genericMeal=el("editGeneric").value.trim();e.medication=el("editMed").value.trim()}else{e.status={...(e.status||{})};document.querySelectorAll("[data-edit-ind]").forEach(r=>{let b=r.querySelector('button[data-selected="true"]');if(b)e.status[r.dataset.editInd]=b.dataset.level;else delete e.status[r.dataset.editInd]});e.notes=el("editNotes").value.trim()}persist();root.innerHTML="";renderDay();renderCalendar();renderAnalysis();updateBackupInfo()}}
+el("saveEdit").onclick=()=>{e.time=getEntryTime("editTime");if(e.type==="food"){e.items=[...document.querySelectorAll(".editfood:checked")].map(x=>({category:x.dataset.cat,name:x.dataset.name}));e.perturbators=[...document.querySelectorAll(".editpert:checked")].map(x=>x.value);e.suspectedPerturbators=[...document.querySelectorAll(".editsus:checked")].map(x=>x.value);e.genericMeal=el("editGeneric").value.trim();e.medication=el("editMed").value.trim()}else{e.status={...(e.status||{})};document.querySelectorAll("[data-edit-ind]").forEach(r=>{let b=r.querySelector('button[data-selected="true"]');if(b)e.status[r.dataset.editInd]=b.dataset.level;else delete e.status[r.dataset.editInd]});e.notes=el("editNotes").value.trim()}persist();root.innerHTML="";renderDay();renderCalendar();renderAnalysis();updateBackupInfo()}}
 function statusAt(e,idx){
  const st=e.status||{};
  let v=st[idx];
@@ -294,20 +294,22 @@ function renderAnalysis(){
  html+=`<p class="small">Limites : cette analyse repère des associations, pas des causes. Les journées proches dans le temps peuvent partager des expositions. Les ingrédients inconnus d'un plat ne peuvent pas être déduits. Les pourcentages décrivent les journées observées, pas un risque médical.</p>`;
  el("analysisResult").innerHTML=html;
  const options=records.map(r=>`<option value="${r.date}">${r.date} — ${r.level}</option>`).join("");
+ const compareRecords=[...new Map(db.events.filter(e=>e.type==="obs"&&e.time).map(e=>[e.time.slice(0,10),e])).entries()].map(([date])=>{const dayObs=db.events.filter(e=>e.type==="obs"&&e.time.slice(0,10)===date).sort((a,b)=>a.time.localeCompare(b.time));const last=dayObs[dayObs.length-1];return {date,time:last.time,event:last};}).sort((a,b)=>a.date.localeCompare(b.date));
  const goodSel=el("compareGoodDay"),badSel=el("compareBadDay");
  const oldGood=goodSel.value,oldBad=badSel.value;
- goodSel.innerHTML=good.map(r=>`<option value="${r.date}">${r.date}</option>`).join("");
- badSel.innerHTML=bad.map(r=>`<option value="${r.date}">${r.date}</option>`).join("");
- if(good.some(r=>r.date===oldGood))goodSel.value=oldGood;
- if(bad.some(r=>r.date===oldBad))badSel.value=oldBad;
- if(!good.length||!bad.length)el("manualComparison").innerHTML="<p class='small'>Il faut au moins une journée satisfaisante et une journée difficile pour utiliser cette comparaison.</p>";
+ const opts=compareRecords.map(r=>`<option value="${r.date}">${r.date}</option>`).join("");
+ goodSel.innerHTML=opts;badSel.innerHTML=opts;
+ if(compareRecords.some(r=>r.date===oldGood))goodSel.value=oldGood;
+ if(compareRecords.some(r=>r.date===oldBad))badSel.value=oldBad;
+ if(compareRecords.length<2)el("manualComparison").innerHTML="<p class='small'>Il faut au moins deux journées avec une observation pour les comparer.</p>";
 }
 function compareSelectedDays(){
- const good=observationDayRecords(el("analysisMetric").value||"global").find(r=>r.date===el("compareGoodDay").value);
- const bad=observationDayRecords(el("analysisMetric").value||"global").find(r=>r.date===el("compareBadDay").value);
- if(!good||!bad){el("manualComparison").innerHTML="<p class='small'>Choisis une journée de chaque type.</p>";return}
- const a=exposureLabels(good),b=exposureLabels(bad),onlyBad=[...b].filter(x=>!a.has(x)),onlyGood=[...a].filter(x=>!b.has(x)),common=[...a].filter(x=>b.has(x));
- el("manualComparison").innerHTML=`<div class="notice">Comparaison des consommations dans les 24 heures précédant chaque observation de référence.</div><h3>Présents les deux jours</h3><p>${common.length?common.map(esc).join(" · "):"Aucun élément commun enregistré."}</p><h3>Seulement avant la journée difficile</h3><p>${onlyBad.length?onlyBad.map(esc).join(" · "):"Aucune différence enregistrée."}</p><h3>Seulement avant la journée satisfaisante</h3><p>${onlyGood.length?onlyGood.map(esc).join(" · "):"Aucune différence enregistrée."}</p><p class="small">Une différence n'indique pas nécessairement une cause : d'autres facteurs peuvent varier entre ces deux journées.</p>`;
+ const findDay=date=>{const obs=db.events.filter(e=>e.type==="obs"&&e.time.slice(0,10)===date).sort((a,b)=>a.time.localeCompare(b.time));if(!obs.length)return null;const last=obs[obs.length-1];return {date,time:last.time,event:last};};
+ const first=findDay(el("compareGoodDay").value),second=findDay(el("compareBadDay").value);
+ if(!first||!second){el("manualComparison").innerHTML="<p class='small'>Choisis deux journées avec au moins une observation.</p>";return}
+ if(first.date===second.date){el("manualComparison").innerHTML="<p class='small'>Choisis deux dates différentes.</p>";return}
+ const a=exposureLabels(first),b=exposureLabels(second),onlyA=[...a].filter(x=>!b.has(x)),onlyB=[...b].filter(x=>!a.has(x)),common=[...a].filter(x=>b.has(x));
+ el("manualComparison").innerHTML=`<div class="notice">Comparaison des consommations dans les 24 heures précédant la dernière observation de chaque journée.</div><h3>Présents les deux jours</h3><p>${common.length?common.map(esc).join(" · "):"Aucun élément commun enregistré."}</p><h3>Seulement avant le ${esc(first.date)}</h3><p>${onlyA.length?onlyA.map(esc).join(" · "):"Aucune différence enregistrée."}</p><h3>Seulement avant le ${esc(second.date)}</h3><p>${onlyB.length?onlyB.map(esc).join(" · "):"Aucune différence enregistrée."}</p><p class="small">Cette comparaison décrit les différences d'exposition enregistrées ; elle ne démontre pas qu'un aliment ou un perturbateur est responsable d'un état.</p>`;
 }
 
 function renderCategoryManager(){el("categoryManager").innerHTML=db.foods.map((c,i)=>`<div class="tagline"><span><strong>${esc(c.name)}</strong> <span class="small">(${c.items.length} éléments)</span></span><span><button class="neutral" data-renamecat="${i}">Renommer</button> <button class="danger" data-delcat="${i}">Supprimer</button></span></div>`).join("");document.querySelectorAll("[data-renamecat]").forEach(b=>b.onclick=()=>{let i=+b.dataset.renamecat,old=db.foods[i].name,n=prompt("Nouveau nom de catégorie",old);if(!n||!n.trim())return;n=n.trim();if(db.foods.some((c,j)=>j!==i&&c.name.toLowerCase()===n.toLowerCase())){alert("Cette catégorie existe déjà.");return}let c=db.foods[i];c.name=n;Object.keys(db.foodTags).filter(k=>k.startsWith(old+"::")).forEach(k=>{db.foodTags[n+k.slice(old.length)]=db.foodTags[k];delete db.foodTags[k]});db.events.forEach(e=>(e.items||[]).forEach(it=>{if(it.category===old)it.category=n}));persist();renderCategories();renderManage();renderCategoryManager()});document.querySelectorAll("[data-delcat]").forEach(b=>b.onclick=()=>{let i=+b.dataset.delcat,c=db.foods[i];if(c.name==="Non classés"){alert("La catégorie Non classés ne peut pas être supprimée.");return}if(!confirm(`Supprimer la catégorie « ${c.name} » ? Ses aliments seront déplacés dans Non classés. Les anciens repas seront conservés.`))return;let unc=db.foods.find(x=>x.name==="Non classés");c.items.forEach(n=>{if(!unc.items.includes(n))unc.items.push(n)});db.foods.splice(i,1);persist();renderCategories();renderManage();renderCategoryManager()})}
@@ -338,12 +340,13 @@ function updateBackupInfo(){el("backupInfo").textContent=`Dernière copie automa
 function download(name,content,type){let a=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
 function exportCSV(){let rows=[["Type","Date et heure","Catégorie","Aliment / médicament","Perturbateurs identifiés","Perturbateurs suspectés",...indicators,"Remarques"]];db.events.slice().sort((a,b)=>a.time.localeCompare(b.time)).forEach(e=>{if(e.type==="food"){(e.items||[]).forEach(it=>rows.push(["Consommation",e.time,it.category,it.name,(e.perturbators||[]).join("; "),(e.suspectedPerturbators||[]).join("; "),...indicators.map(()=>""),""]));if(e.genericMeal)rows.push(["Consommation",e.time,"Plats génériques",e.genericMeal,(e.perturbators||[]).join("; "),(e.suspectedPerturbators||[]).join("; "),...indicators.map(()=>""),""]);if(e.medication)rows.push(["Médicament",e.time,"Médicaments",e.medication,(e.perturbators||[]).join("; "),(e.suspectedPerturbators||[]).join("; "),...indicators.map(()=>""),""]);}else rows.push(["Observation",e.time,"","","","",...indicators.map((_,i)=>e.status?.[i]||""),e.notes||""])});download("journal-alimentaire.csv","\ufeff"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n"),"text/csv;charset=utf-8")}
 function init(){
- initWheel("event");initWheel("obs");refreshEntryTimes();el("dayDate").value=new Date().toLocaleDateString("en-CA");el("dayContextDate").value=el("dayDate").value;
+ refreshEntryTimes();el("dayDate").value=new Date().toLocaleDateString("en-CA");el("dayContextDate").value=el("dayDate").value;
  renderCategories();renderStatuses();renderManage();renderEntryPerturbators();renderCalendar();renderDay();renderAnalysis();renderDayContext();updateBackupInfo();
- document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab));if(b.dataset.tab==="saisie")refreshEntryTimes();if(b.dataset.tab==="jour"){renderCalendar();renderDay()}if(b.dataset.tab==="analyse")renderAnalysis()});
- el("saveFood").onclick=()=>{let items=[...selectedItems].map(k=>{let [category,name]=k.split("::");return {category,name}}),med=el("medName").value.trim();let generic=el("genericMeal").value.trim();if(!items.length&&!med&&!generic){alert("Sélectionne un aliment, indique un plat / repas générique ou un médicament.");return}addEvent("food",{items,genericMeal:generic,perturbators:[...document.querySelectorAll(".entrypert:checked")].map(x=>x.value),suspectedPerturbators:[...document.querySelectorAll(".entrysus:checked")].map(x=>x.value),medication:med},getWheelValue("event"));clearFood();alert("Consommation enregistrée.")};
+ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab));if(b.dataset.tab==="jour"){renderCalendar();renderDay()}if(b.dataset.tab==="analyse")renderAnalysis()});
+ el("saveFood").onclick=()=>{let items=[...selectedItems].map(k=>{let [category,name]=k.split("::");return {category,name}}),med=el("medName").value.trim();let generic=el("genericMeal").value.trim();if(!items.length&&!med&&!generic){alert("Sélectionne un aliment, indique un plat / repas générique ou un médicament.");return}addEvent("food",{items,genericMeal:generic,perturbators:[...document.querySelectorAll(".entrypert:checked")].map(x=>x.value),suspectedPerturbators:[...document.querySelectorAll(".entrysus:checked")].map(x=>x.value),medication:med},getEntryTime("eventTime"));clearFood();alert("Consommation enregistrée.")};
  el("clearFood").onclick=clearFood;
- el("saveObs").onclick=()=>{let status=selectedStatus(),notes=el("notes").value.trim();if(!Object.keys(status).length&&!notes){alert("Sélectionne au moins un indicateur ou ajoute une remarque.");return}addEvent("obs",{status,notes},getWheelValue("obs"));el("notes").value="";setStatuses();alert("Observation enregistrée.")};
+ el("resetEntry").onclick=()=>{refreshEntryTimes();document.querySelectorAll(".entrypert:checked,.entrysus:checked").forEach(x=>x.checked=false);};
+ el("saveObs").onclick=()=>{let status=selectedStatus(),notes=el("notes").value.trim();if(!Object.keys(status).length&&!notes){alert("Sélectionne au moins un indicateur ou ajoute une remarque.");return}addEvent("obs",{status,notes},getEntryTime("obsTime"));el("notes").value="";setStatuses();alert("Observation enregistrée.")};
  el("dayDate").onchange=renderDay;el("analysisMetric").onchange=renderAnalysis;el("compareDays").onclick=compareSelectedDays;el("dayContextDate").onchange=renderDayContext;el("saveDayContext").onclick=()=>{const d=el("dayContextDate").value;if(!d){alert("Choisis une date.");return}db.dayNotes=db.dayNotes||{};const note=el("dayContextNote").value.trim();if(note)db.dayNotes[d]=note;else delete db.dayNotes[d];persist();renderDayContext();alert("Commentaire enregistré.")};
  el("prevMonth").onclick=()=>{monthCursor.setMonth(monthCursor.getMonth()-1);renderCalendar()};el("nextMonth").onclick=()=>{monthCursor.setMonth(monthCursor.getMonth()+1);renderCalendar()};el("todayBtn").onclick=()=>{monthCursor=new Date();el("dayDate").value=new Date().toLocaleDateString("en-CA");renderCalendar();renderDay()};
  el("manageCat").onchange=renderManageFoods;el("manageFood").onchange=renderFoodTagEditor;el("removeCat").onchange=renderRemoveFoods;
