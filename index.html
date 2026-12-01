@@ -10,7 +10,7 @@
 :root{--green:#315b50;--pale:#eaf1ed;--bg:#f6f7f5;--ink:#202923;--muted:#68736c;--line:#dce3de;--red:#f7e4e1;--amber:#f7efd9}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
 header{background:var(--green);color:white;padding:18px 16px 16px;position:sticky;top:0;z-index:5}header h1{font-size:20px;margin:0 0 4px}header p{margin:0;font-size:13px;opacity:.85}
-main{max-width:780px;margin:auto;padding:14px 12px 90px}
+main{max-width:780px;margin:auto;padding:14px 12px calc(110px + env(safe-area-inset-bottom))}
 nav{display:flex;gap:7px;overflow:auto;padding:10px 0 4px;position:sticky;top:76px;background:var(--bg);z-index:4}
 nav button{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:20px;padding:9px 13px;font-weight:600;color:var(--ink)}nav button.active{background:var(--green);color:white;border-color:var(--green)}
 .panel{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;margin:10px 0}
@@ -22,10 +22,10 @@ button.secondary{background:var(--pale);color:var(--green);border:1px solid #d5e
 button.danger{background:#fff1ef;color:#9a382e;border:1px solid #f0d0ca;border-radius:10px;padding:8px 10px}
 button.neutral{background:white;border:1px solid var(--line);border-radius:9px;padding:8px 10px;color:var(--ink)}
 button:active{transform:scale(.99)}
-.catgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.cat{border:1px solid var(--line);border-radius:12px;padding:11px;background:white}.cat strong{display:block;margin-bottom:7px}
+.catgrid{display:grid;grid-template-columns:1fr;gap:8px}.cat{border:1px solid var(--line);border-radius:12px;padding:0;background:white;min-width:0}.cat summary{font-weight:700;list-style:none;cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}.cat summary::-webkit-details-marker{display:none}.cat summary:after{content:"＋";color:var(--green);font-size:18px}.cat[open] summary:after{content:"−"}.cat .chips{padding:0 11px 12px}.cat .chip{max-width:100%;white-space:normal}.selected-summary{margin-top:10px;line-height:1.55}.selected-tags{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 7px}.selected-tags .chip{display:inline-block;max-width:100%;white-space:normal;overflow-wrap:anywhere}.entry-actions-top{display:flex;justify-content:flex-end;margin:8px 0 12px}.entry-actions-top button{min-width:145px}.analysis-table{width:100%;border-collapse:collapse;font-size:13px}.analysis-table th,.analysis-table td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.analysis-table th:not(:first-child),.analysis-table td:not(:first-child){text-align:center;white-space:nowrap}.analysis-table td:first-child{overflow-wrap:anywhere}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid var(--line);border-radius:18px;padding:7px 10px;background:#fff;font-size:13px}.chip.selected{background:var(--pale);border-color:var(--green);color:var(--green);font-weight:700}
 .status button{width:100%;padding:10px 4px;border:1px solid var(--line);border-radius:10px;background:white;font-weight:600}.statusrow{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.status button.sel-good{background:#e3f1e6;border-color:#6da47a}.status button.sel-mid{background:#ffedd5;border-color:#f59e0b;color:#9a3412}.status button.sel-bad{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+#statuses{padding-bottom:14px;overflow:visible}#statuses>div:last-child{margin-bottom:22px!important}.status button.sel-good{background:#e3f1e6;border-color:#6da47a}.status button.sel-mid{background:#ffedd5;border-color:#f59e0b;color:#9a3412}.status button.sel-bad{background:#fee2e2;border-color:#ef4444;color:#991b1b}
 .event{border:1px solid var(--line);border-radius:11px;padding:10px;margin:8px 0}.eventhead{display:flex;justify-content:space-between;gap:8px;align-items:center}.eventactions{display:flex;gap:6px;flex-shrink:0}.event .small{margin-top:5px}.eventline{margin:5px 0;line-height:1.45}.eventline strong{color:var(--ink)}.statuspill{display:inline-block;padding:4px 8px;border-radius:8px;margin:3px 4px 3px 0;font-weight:650;font-size:13px}.statuspill.mid{background:#ffedd5;color:#9a3412;border:1px solid #f59e0b}.statuspill.bad{background:#fee2e2;color:#991b1b;border:1px solid #ef4444}.statuspill.good{background:#dcefe0;color:#245d34}.statuspill.unknown{background:#eee;color:#333}
 .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.hidden{display:none!important}
 .notice{background:#f0f4f1;border-radius:10px;padding:10px;font-size:13px;color:#43564b}.metric{padding:11px 0;border-bottom:1px solid var(--line)}.metrichead{display:flex;justify-content:space-between;gap:8px;font-weight:650}.bar{height:7px;background:#edf0ed;border-radius:10px;margin-top:7px;overflow:hidden}.bar>span{display:block;height:100%;background:#6e9c82}
@@ -42,7 +42,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:18px}
 <nav id="nav"><button class="active" data-tab="saisie">Saisie</button><button data-tab="jour">Ma journée</button><button data-tab="analyse">Analyses</button><button data-tab="donnees">Listes & sauvegardes</button></nav>
 <section id="saisie" class="tab">
 <div class="panel">
-<h2>Ajouter une consommation</h2><label>Date et heure</label><input id="eventTime" type="datetime-local"><button class="secondary" id="resetEntry" type="button" style="margin-top:8px">Réinitialiser (date, heure et perturbateurs)</button>
+<h2>Ajouter une consommation</h2><div class="entry-actions-top"><button class="primary" id="saveFoodTop" type="button">Enregistrer</button></div><label>Date et heure</label><input id="eventTime" type="datetime-local"><button class="secondary" id="resetEntry" type="button" style="margin-top:8px">Réinitialiser (date, heure et perturbateurs)</button>
 <p class="small">Sélectionne des aliments précis, un plat générique ou simplement un type de repas. Tu peux combiner les approches.</p>
 <label for="genericMeal">Plat ou repas générique (facultatif)</label><input id="genericMeal" placeholder="Ex. soupe de légumes, repas au restaurant, plat préparé…">
 <p class="small">Les aliments sélectionnés et leurs perturbateurs habituels restent facultatifs.</p>
@@ -82,7 +82,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:18px}
 <h2>Analyse automatique</h2>
 <p class="small">Compare les consommations et perturbateurs présents dans les 24 heures avant les journées difficiles et satisfaisantes. Les journées intermédiaires ne sont pas utilisées dans cette comparaison.</p>
 <label for="analysisMetric">Indicateur à analyser</label><select id="analysisMetric"></select>
-<div id="analysisResult"></div>
+<label for="analysisWindow">Période avant chaque observation</label><select id="analysisWindow"><option value="6">6 heures</option><option value="12">12 heures</option><option value="18">18 heures</option><option value="24" selected>24 heures</option></select><div id="temporalAnalysis"></div><div id="analysisResult"></div>
 </div>
 <div class="panel">
 <h2>Comparer deux journées</h2>
@@ -127,7 +127,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:18px}
 <label for="importFile">Restaurer une sauvegarde JSON</label><input type="file" id="importFile" accept="application/json">
 <p id="backupInfo" class="small"></p><div id="storageInfo" class="small"></div>
 </div></section>
-<footer>Version 3.6 · Données locales à cet appareil · Aucun compte utilisateur</footer>
+<footer>Version 3.7 · Données locales à cet appareil · Aucun compte utilisateur</footer>
 </main>
 <div id="modalRoot"></div>
 <script>
@@ -168,8 +168,8 @@ function renderEntryPerturbators(){
  const suspected=new Set([...document.querySelectorAll(".entrysus:checked")].map(x=>x.value));
  el("entrySuspected").innerHTML=allPerturbators().map(t=>`<label><input type="checkbox" class="entrysus" value="${esc(t)}" ${suspected.has(t)?"checked":""}>${esc(t)}</label>`).join("");
 }
-function renderCategories(){el("categories").innerHTML=db.foods.map((c,i)=>`<div class="cat"><strong>${esc(c.name)}</strong><div class="chips">${c.items.map(f=>{let k=foodKey(c.name,f);return `<button class="chip foodchip ${selectedItems.has(k)?"selected":""}" data-key="${esc(k)}">${esc(f)}</button>`}).join("")}</div></div>`).join("");document.querySelectorAll(".foodchip").forEach(b=>b.onclick=()=>{selectedItems.has(b.dataset.key)?selectedItems.delete(b.dataset.key):selectedItems.add(b.dataset.key);renderCategories();renderSelectedTags();renderEntryPerturbators()});renderSelectedTags();renderEntryPerturbators()}
-function renderSelectedTags(){let tags=selectedTags();el("selectedTags").innerHTML=selectedItems.size?`Aliments sélectionnés : ${selectedItems.size}<br>Perturbateurs habituels : ${tags.length?tags.map(t=>`<span class="chip selected">${esc(t)}</span>`).join(" "):"aucun renseigné"}<br><span>Tu peux ajouter ou retirer des perturbateurs pour cette consommation dans la configuration des aliments.</span>`:"Aucun aliment sélectionné."}
+function renderCategories(){const openCats=new Set([...el("categories").querySelectorAll("details")].map((d,i)=>d.open?i:-1).filter(i=>i>=0));el("categories").innerHTML=db.foods.map((c,i)=>`<details class="cat" ${openCats.has(i)?"open":""}><summary>${esc(c.name)} <span class="small">${c.items.length} aliments</span></summary><div class="chips">${c.items.map(f=>{let k=foodKey(c.name,f);return `<button type="button" class="chip foodchip ${selectedItems.has(k)?"selected":""}" data-key="${esc(k)}">${esc(f)}</button>`}).join("")}</div></details>`).join("");document.querySelectorAll(".foodchip").forEach(b=>b.onclick=()=>{selectedItems.has(b.dataset.key)?selectedItems.delete(b.dataset.key):selectedItems.add(b.dataset.key);renderCategories();renderSelectedTags();renderEntryPerturbators()});renderSelectedTags();renderEntryPerturbators()}
+function renderSelectedTags(){let tags=selectedTags();el("selectedTags").className="small selected-summary";el("selectedTags").innerHTML=selectedItems.size?`<div><strong>Aliments sélectionnés :</strong> ${selectedItems.size}</div><div style="margin-top:5px"><strong>Perturbateurs habituels :</strong></div><div class="selected-tags">${tags.length?tags.map(t=>`<span class="chip selected">${esc(t)}</span>`).join(""):"aucun renseigné"}</div><div>Tu peux ajouter ou retirer des perturbateurs pour cette consommation dans la configuration des aliments.</div>`:"Aucun aliment sélectionné."}
 function renderStatuses(){
  indicators=[...baseIndicators,...(db.customIndicators||[])];
  const disabled=new Set(db.disabledIndicators||[]);
@@ -186,7 +186,7 @@ function selectedStatus(){let s={};document.querySelectorAll(".statusrow").forEa
 function normalizeLevel(v){if(v==="Bien"||v==="Moyen"||v==="Mauvais")return v;const x=String(v??"").trim().toLowerCase();if(["bien","good","bon","bonne","0","1","sel-good"].includes(x))return "Bien";if(["moyen","moyenne","medium","mid","2","sel-mid"].includes(x))return "Moyen";if(["mauvais","mauvaise","bad","3","sel-bad"].includes(x))return "Mauvais";return String(v??"")}
 function setStatuses(s={}){renderStatuses();Object.entries(s).forEach(([i,v])=>{let r=document.querySelector(`.statusrow[data-ind="${i}"]`),b=r&&[...r.querySelectorAll("button")].find(x=>normalizeLevel(x.dataset.level)===normalizeLevel(v));if(b){b.className=levelClass[normalizeLevel(v)];b.dataset.selected="true"}})}
 function addEvent(type,payload,time){db.events.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),type,time,...payload});persist();renderDay();renderCalendar();renderAnalysis();updateBackupInfo()}
-function clearFood(){selectedItems.clear();renderCategories();el("medName").value="";el("genericMeal").value="";renderEntryPerturbators()}
+function clearFood(){selectedItems.clear();renderCategories();el("medName").value="";el("genericMeal").value="";document.querySelectorAll(".entrypert:checked,.entrysus:checked").forEach(x=>x.checked=false);renderEntryPerturbators();renderSelectedTags()}
 function renderDay(){const date=el("dayDate").value||new Date().toLocaleDateString("en-CA");const list=db.events.filter(e=>e.time.slice(0,10)===date).sort((a,b)=>a.time.localeCompare(b.time));el("dayList").innerHTML=list.length?list.map(e=>eventHtml(e)).join(""):"<p class='small'>Aucune saisie pour cette date.</p>";bindEventButtons()}
 function eventHtml(e){
  let time=new Date(e.time).toLocaleTimeString("fr-CH",{hour:"2-digit",minute:"2-digit"});
@@ -271,6 +271,35 @@ function renderDayContext(){
  const notes=Object.entries(db.dayNotes||{}).filter(([d,n])=>n).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,8);
  el("dayContextList").innerHTML=notes.map(([d,n])=>`<div class="metric"><strong>${esc(d)}</strong><div>${esc(n)}</div></div>`).join("");
 }
+function temporalObservationLevel(o,metric){
+ if(metric!=="global")return statusAt(o,+metric);
+ const vals=Object.keys(o.status||{}).map(k=>{const idx=/^\d+$/.test(k)?+k:indicators.findIndex(n=>n.toLowerCase()===String(k).toLowerCase());return normalizeLevel(idx>=0?statusAt(o,idx):o.status[k])}).filter(v=>["Bien","Moyen","Mauvais"].includes(v));
+ if(!vals.length)return "";const score=vals.reduce((a,v)=>a+({Bien:3,Moyen:2,Mauvais:1}[v]),0)/vals.length;return score>=2.5?"Bien":score>=1.75?"Moyen":"Mauvais";
+}
+function temporalExposureLabels(o,windowHours){
+ const end=new Date(o.time).getTime(),start=end-windowHours*3600000,labels=new Set();
+ if(!Number.isFinite(end))return labels;
+ db.events.filter(e=>e.type==="food"&&Number.isFinite(new Date(e.time).getTime())&&new Date(e.time).getTime()>=start&&new Date(e.time).getTime()<end).forEach(e=>{
+  (e.items||[]).forEach(it=>labels.add("Aliment : "+it.name));
+  if(e.genericMeal)labels.add("Plat générique : "+e.genericMeal);
+  (e.perturbators||[]).forEach(t=>labels.add("Perturbateur identifié : "+t));
+  (e.suspectedPerturbators||[]).forEach(t=>labels.add("Perturbateur suspecté : "+t));
+  if(e.medication)labels.add("Médicament : "+e.medication);
+ });return labels;
+}
+function renderTemporalAnalysis(){
+ const metric=el("analysisMetric").value||"global",hours=Number(el("analysisWindow").value)||24;
+ const obs=db.events.filter(e=>e.type==="obs"&&e.time).map(e=>({event:e,level:temporalObservationLevel(e,metric)})).filter(x=>["Bien","Moyen","Mauvais"].includes(x.level));
+ const totals={Bien:0,Moyen:0,Mauvais:0},counts=new Map();
+ obs.forEach(({event,level})=>{totals[level]++;temporalExposureLabels(event,hours).forEach(label=>{if(!counts.has(label))counts.set(label,{Bien:0,Moyen:0,Mauvais:0});counts.get(label)[level]++})});
+ const labels=[...counts.entries()].map(([label,c])=>({label,...c,rateBad:totals.Mauvais?c.Mauvais/totals.Mauvais:0,rateGood:totals.Bien?c.Bien/totals.Bien:0})).sort((a,b)=>(b.rateBad-b.rateGood)-(a.rateBad-a.rateGood));
+ let html=`<p class="small">Analyse basée sur chaque observation (et non sur la journée entière). Expositions recherchées entre ${hours} h et l'heure de l'observation. Observations prises en compte : ${obs.length} — Bien : ${totals.Bien}, Moyen : ${totals.Moyen}, Mauvais : ${totals.Mauvais}.</p>`;
+ if(!obs.length){html+='<p class="small">Aucune observation exploitable pour cet indicateur.</p>';}
+ else if(!labels.length){html+='<p class="small">Aucun aliment, plat, médicament ou perturbateur enregistré dans cette période avant les observations.</p>';}
+ else {html+='<div style="overflow-x:auto"><table class="analysis-table"><thead><tr><th>Élément consommé / perturbateur</th><th>Bien</th><th>Moyen</th><th>Mauvais</th></tr></thead><tbody>'+labels.slice(0,40).map(r=>`<tr><td>${esc(r.label)}</td><td>${r.Bien}/${totals.Bien} (${totals.Bien?Math.round(r.Bien/totals.Bien*100):0} %)</td><td>${r.Moyen}/${totals.Moyen} (${totals.Moyen?Math.round(r.Moyen/totals.Moyen*100):0} %)</td><td>${r.Mauvais}/${totals.Mauvais} (${totals.Mauvais?Math.round(r.Mauvais/totals.Mauvais*100):0} %)</td></tr>`).join('')+'</tbody></table></div>';}
+ html+='<p class="small">Lecture : chaque cellule indique le nombre et la proportion d’observations de ce niveau précédées par cet élément. Une même exposition peut précéder plusieurs observations. Les résultats décrivent des associations, pas des causes ; les repas non détaillés et les ingrédients inconnus ne peuvent pas être identifiés.</p>';
+ el("temporalAnalysis").innerHTML=html;
+}
 function renderAnalysis(){
  const metric=el("analysisMetric").value||"global";
  const records=observationDayRecords(metric);
@@ -302,6 +331,7 @@ function renderAnalysis(){
  if(compareRecords.some(r=>r.date===oldGood))goodSel.value=oldGood;
  if(compareRecords.some(r=>r.date===oldBad))badSel.value=oldBad;
  if(compareRecords.length<2)el("manualComparison").innerHTML="<p class='small'>Il faut au moins deux journées avec une observation pour les comparer.</p>";
+ renderTemporalAnalysis();
 }
 function compareSelectedDays(){
  const findDay=date=>{const obs=db.events.filter(e=>e.type==="obs"&&e.time.slice(0,10)===date).sort((a,b)=>a.time.localeCompare(b.time));if(!obs.length)return null;const last=obs[obs.length-1];return {date,time:last.time,event:last};};
@@ -315,8 +345,9 @@ function compareSelectedDays(){
 function renderCategoryManager(){el("categoryManager").innerHTML=db.foods.map((c,i)=>`<div class="tagline"><span><strong>${esc(c.name)}</strong> <span class="small">(${c.items.length} éléments)</span></span><span><button class="neutral" data-renamecat="${i}">Renommer</button> <button class="danger" data-delcat="${i}">Supprimer</button></span></div>`).join("");document.querySelectorAll("[data-renamecat]").forEach(b=>b.onclick=()=>{let i=+b.dataset.renamecat,old=db.foods[i].name,n=prompt("Nouveau nom de catégorie",old);if(!n||!n.trim())return;n=n.trim();if(db.foods.some((c,j)=>j!==i&&c.name.toLowerCase()===n.toLowerCase())){alert("Cette catégorie existe déjà.");return}let c=db.foods[i];c.name=n;Object.keys(db.foodTags).filter(k=>k.startsWith(old+"::")).forEach(k=>{db.foodTags[n+k.slice(old.length)]=db.foodTags[k];delete db.foodTags[k]});db.events.forEach(e=>(e.items||[]).forEach(it=>{if(it.category===old)it.category=n}));persist();renderCategories();renderManage();renderCategoryManager()});document.querySelectorAll("[data-delcat]").forEach(b=>b.onclick=()=>{let i=+b.dataset.delcat,c=db.foods[i];if(c.name==="Non classés"){alert("La catégorie Non classés ne peut pas être supprimée.");return}if(!confirm(`Supprimer la catégorie « ${c.name} » ? Ses aliments seront déplacés dans Non classés. Les anciens repas seront conservés.`))return;let unc=db.foods.find(x=>x.name==="Non classés");c.items.forEach(n=>{if(!unc.items.includes(n))unc.items.push(n)});db.foods.splice(i,1);persist();renderCategories();renderManage();renderCategoryManager()})}
 function renderIndicatorManager(){
  indicators=[...baseIndicators,...(db.customIndicators||[])];const disabled=new Set(db.disabledIndicators||[]);
- el("indicatorManager").innerHTML=indicators.map((n)=>`<div class="tagline"><span>${esc(n)} ${disabled.has(n)?"<span class=small>(retiré)</span>":""}</span>${disabled.has(n)?"<span class=small>Non proposé</span>":`<button class="danger" data-disableindicator="${esc(n)}">Supprimer</button>`}</div>`).join("");
- document.querySelectorAll("[data-disableindicator]").forEach(b=>b.onclick=()=>{let n=b.dataset.disableindicator;if(confirm(`Retirer « ${n} » des nouvelles observations ? Les anciennes observations resteront conservées.`)){db.disabledIndicators=[...new Set([...(db.disabledIndicators||[]),n])];persist();renderIndicatorManager();renderStatuses();renderAnalysis()}})
+ el("indicatorManager").innerHTML=indicators.map((n)=>`<div class="tagline"><span>${esc(n)} ${disabled.has(n)?"<span class=small>(retiré)</span>":""}</span>${disabled.has(n)?`<button class="secondary" data-enableindicator="${esc(n)}">Réactiver</button>`:`<button class="danger" data-disableindicator="${esc(n)}">Supprimer</button>`}</div>`).join("");
+ document.querySelectorAll("[data-disableindicator]").forEach(b=>b.onclick=()=>{let n=b.dataset.disableindicator;if(confirm(`Retirer « ${n} » des nouvelles observations ? Les anciennes observations resteront conservées.`)){db.disabledIndicators=[...new Set([...(db.disabledIndicators||[]),n])];persist();renderIndicatorManager();renderStatuses();renderAnalysis()}});
+ document.querySelectorAll("[data-enableindicator]").forEach(b=>b.onclick=()=>{const n=b.dataset.enableindicator;db.disabledIndicators=(db.disabledIndicators||[]).filter(x=>x!==n);persist();renderIndicatorManager();renderStatuses();renderAnalysis()});
 }
 
 function renderManage(){
@@ -343,11 +374,11 @@ function init(){
  refreshEntryTimes();el("dayDate").value=new Date().toLocaleDateString("en-CA");el("dayContextDate").value=el("dayDate").value;
  renderCategories();renderStatuses();renderManage();renderEntryPerturbators();renderCalendar();renderDay();renderAnalysis();renderDayContext();updateBackupInfo();
  document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab));if(b.dataset.tab==="jour"){renderCalendar();renderDay()}if(b.dataset.tab==="analyse")renderAnalysis()});
- el("saveFood").onclick=()=>{let items=[...selectedItems].map(k=>{let [category,name]=k.split("::");return {category,name}}),med=el("medName").value.trim();let generic=el("genericMeal").value.trim();if(!items.length&&!med&&!generic){alert("Sélectionne un aliment, indique un plat / repas générique ou un médicament.");return}addEvent("food",{items,genericMeal:generic,perturbators:[...document.querySelectorAll(".entrypert:checked")].map(x=>x.value),suspectedPerturbators:[...document.querySelectorAll(".entrysus:checked")].map(x=>x.value),medication:med},getEntryTime("eventTime"));clearFood();alert("Consommation enregistrée.")};
+ const saveFoodEntry=()=>{let items=[...selectedItems].map(k=>{let [category,name]=k.split("::");return {category,name}}),med=el("medName").value.trim();let generic=el("genericMeal").value.trim();if(!items.length&&!med&&!generic){alert("Sélectionne un aliment, indique un plat / repas générique ou un médicament.");return}addEvent("food",{items,genericMeal:generic,perturbators:[...document.querySelectorAll(".entrypert:checked")].map(x=>x.value),suspectedPerturbators:[...document.querySelectorAll(".entrysus:checked")].map(x=>x.value),medication:med},getEntryTime("eventTime"));clearFood();alert("Consommation enregistrée.")};el("saveFood").onclick=saveFoodEntry;el("saveFoodTop").onclick=saveFoodEntry;
  el("clearFood").onclick=clearFood;
  el("resetEntry").onclick=()=>{refreshEntryTimes();document.querySelectorAll(".entrypert:checked,.entrysus:checked").forEach(x=>x.checked=false);};
  el("saveObs").onclick=()=>{let status=selectedStatus(),notes=el("notes").value.trim();if(!Object.keys(status).length&&!notes){alert("Sélectionne au moins un indicateur ou ajoute une remarque.");return}addEvent("obs",{status,notes},getEntryTime("obsTime"));el("notes").value="";setStatuses();alert("Observation enregistrée.")};
- el("dayDate").onchange=renderDay;el("analysisMetric").onchange=renderAnalysis;el("compareDays").onclick=compareSelectedDays;el("dayContextDate").onchange=renderDayContext;el("saveDayContext").onclick=()=>{const d=el("dayContextDate").value;if(!d){alert("Choisis une date.");return}db.dayNotes=db.dayNotes||{};const note=el("dayContextNote").value.trim();if(note)db.dayNotes[d]=note;else delete db.dayNotes[d];persist();renderDayContext();alert("Commentaire enregistré.")};
+ el("dayDate").onchange=renderDay;el("analysisMetric").onchange=renderAnalysis;el("analysisWindow").onchange=renderTemporalAnalysis;el("compareDays").onclick=compareSelectedDays;el("dayContextDate").onchange=renderDayContext;el("saveDayContext").onclick=()=>{const d=el("dayContextDate").value;if(!d){alert("Choisis une date.");return}db.dayNotes=db.dayNotes||{};const note=el("dayContextNote").value.trim();if(note)db.dayNotes[d]=note;else delete db.dayNotes[d];persist();renderDayContext();alert("Commentaire enregistré.")};
  el("prevMonth").onclick=()=>{monthCursor.setMonth(monthCursor.getMonth()-1);renderCalendar()};el("nextMonth").onclick=()=>{monthCursor.setMonth(monthCursor.getMonth()+1);renderCalendar()};el("todayBtn").onclick=()=>{monthCursor=new Date();el("dayDate").value=new Date().toLocaleDateString("en-CA");renderCalendar();renderDay()};
  el("manageCat").onchange=renderManageFoods;el("manageFood").onchange=renderFoodTagEditor;el("removeCat").onchange=renderRemoveFoods;
  el("saveFoodTags").onclick=()=>{let c=db.foods[+el("manageCat").value],n=el("manageFood").value;if(!n)return;db.foodTags[foodKey(c.name,n)]=[...document.querySelectorAll(".foodtag:checked")].map(x=>x.value);persist();renderCategories();renderFoodTagEditor();alert("Perturbateurs habituels enregistrés.")};
@@ -360,7 +391,7 @@ function init(){
   }
  };
  el("addCategory").onclick=()=>{let n=el("newCategoryName").value.trim();if(!n)return;if(db.foods.some(c=>c.name.toLowerCase()===n.toLowerCase())){alert("Cette catégorie existe déjà.");return}db.foods.push({name:n,items:[]});persist();el("newCategoryName").value="";renderCategories();renderManage();renderCategoryManager()};
- el("addIndicator").onclick=()=>{let n=el("newIndicator").value.trim();if(!n)return;if(indicators.some(x=>x.toLowerCase()===n.toLowerCase())){alert("Cet indicateur existe déjà.");return}db.customIndicators.push(n);db.disabledIndicators=(db.disabledIndicators||[]).filter(x=>x!==n);indicators=[...baseIndicators,...db.customIndicators];persist();el("newIndicator").value="";renderIndicatorManager();renderStatuses();renderAnalysis()};
+ el("addIndicator").onclick=()=>{let n=el("newIndicator").value.trim();if(!n)return;const existing=indicators.find(x=>x.toLowerCase()===n.toLowerCase());if(existing){const isDisabled=(db.disabledIndicators||[]).some(x=>x.toLowerCase()===existing.toLowerCase());if(isDisabled){db.disabledIndicators=db.disabledIndicators.filter(x=>x.toLowerCase()!==existing.toLowerCase());persist();el("newIndicator").value="";renderIndicatorManager();renderStatuses();renderAnalysis();alert(`« ${existing} » a été réactivé.`)}else alert("Cet indicateur existe déjà et est déjà actif.");return}db.customIndicators.push(n);indicators=[...baseIndicators,...db.customIndicators];persist();el("newIndicator").value="";renderIndicatorManager();renderStatuses();renderAnalysis()};
  el("addPerturbator").onclick=()=>{
   const n=el("newPerturbator").value.trim();
   if(!n)return;
