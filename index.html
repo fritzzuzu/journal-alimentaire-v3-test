@@ -127,6 +127,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;padding:18px}
 <div id="reminderList"></div>
 <div class="row" style="margin-top:10px"><input id="newReminderTime" type="time" value="18:00" aria-label="Heure du nouveau rappel"><button class="secondary" id="addReminder" type="button">Ajouter un rappel</button></div>
 <button class="secondary" id="enableNotifications" type="button" style="margin-top:9px;width:100%">Autoriser les notifications</button>
+<button class="secondary" id="testNotification" type="button" style="margin-top:8px;width:100%">Envoyer une notification test</button>
 <p id="notificationStatus" class="small" aria-live="polite"></p>
 </div>
 <div class="panel"><h2>Sauvegarde et export</h2>
@@ -381,6 +382,14 @@ function updateBackupInfo(){el("backupInfo").textContent=`Dernière copie automa
 function download(name,content,type){let a=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
 function exportCSV(){let rows=[["Type","Date et heure","Catégorie","Aliment / médicament","Perturbateurs identifiés","Perturbateurs suspectés",...indicators,"Remarques"]];db.events.slice().sort((a,b)=>a.time.localeCompare(b.time)).forEach(e=>{if(e.type==="food"){(e.items||[]).forEach(it=>rows.push(["Consommation",e.time,it.category,it.name,(e.perturbators||[]).join("; "),(e.suspectedPerturbators||[]).join("; "),...indicators.map(()=>""),""]));if(e.genericMeal)rows.push(["Consommation",e.time,"Plats génériques",e.genericMeal,(e.perturbators||[]).join("; "),(e.suspectedPerturbators||[]).join("; "),...indicators.map(()=>""),""]);if(e.medication)rows.push(["Médicament",e.time,"Médicaments",e.medication,(e.perturbators||[]).join("; "),(e.suspectedPerturbators||[]).join("; "),...indicators.map(()=>""),""]);}else rows.push(["Observation",e.time,"","","","",...indicators.map((_,i)=>e.status?.[i]||""),e.notes||""])});download("journal-alimentaire.csv","\ufeff"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n"),"text/csv;charset=utf-8")}
 let reminderTimer=null,lastReminderKey="";
+async function sendJournalNotification(title,body,tag){
+ if(!("Notification" in window)||Notification.permission!=="granted")throw new Error("permission");
+ if(!("serviceWorker" in navigator))throw new Error("serviceworker");
+ const reg=await navigator.serviceWorker.ready;
+ if(!reg||!reg.showNotification)throw new Error("shownotification");
+ await reg.showNotification(title,{body,tag,renotify:false});
+}
+
 function renderReminders(){
  const list=el("reminderList");
  list.innerHTML=(db.reminders||[]).map((time,i)=>`<div class="row" style="margin:8px 0"><label style="flex:1;margin:0">Rappel ${i+1}</label><input class="reminder-time" data-index="${i}" type="time" value="${esc(time)}" style="max-width:145px"><button class="danger remove-reminder" data-index="${i}" type="button">Retirer</button></div>`).join("")||'<p class="small">Aucun rappel configuré.</p>';
@@ -392,9 +401,9 @@ function renderReminders(){
 function checkReminders(){
  if(!db.remindersEnabled||!("Notification" in window)||Notification.permission!=="granted")return;
  const now=new Date(),hhmm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"),key=now.toLocaleDateString("en-CA")+" "+hhmm;
- if((db.reminders||[]).includes(hhmm)&&lastReminderKey!==key){lastReminderKey=key;try{new Notification("Mon journal alimentaire",{body:"Pense à remplir ton journal alimentaire.",tag:"journal-alimentaire-"+key,renotify:false});}catch(e){}}
+ if((db.reminders||[]).includes(hhmm)&&lastReminderKey!==key){lastReminderKey=key;sendJournalNotification("Mon journal alimentaire","Pense à remplir ton journal alimentaire.","journal-alimentaire-"+key).catch(()=>{el("notificationStatus").textContent="Notification non envoyée. Vérifie l’autorisation Android et que le site est installé/ouvert en HTTPS.";});}
 }
-function startReminderClock(){if(reminderTimer)clearInterval(reminderTimer);reminderTimer=setInterval(checkReminders,15000);checkReminders()}
+function startReminderClock(){if(reminderTimer)clearInterval(reminderTimer);reminderTimer=setInterval(checkReminders,5000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkReminders()});window.addEventListener("focus",checkReminders);checkReminders()}
 function init(){
  refreshEntryTimes();el("dayDate").value=new Date().toLocaleDateString("en-CA");el("dayContextDate").value=el("dayDate").value;
  renderCategories();renderStatuses();renderManage();renderEntryPerturbators();renderCalendar();renderDay();renderAnalysis();renderDayContext();renderReminders();startReminderClock();updateBackupInfo();
@@ -404,6 +413,7 @@ function init(){
  el("remindersEnabled").onchange=()=>{db.remindersEnabled=el("remindersEnabled").checked;persist();if(db.remindersEnabled&&("Notification" in window)&&Notification.permission==="default")el("notificationStatus").textContent="Autorise les notifications avec le bouton ci-dessous.";renderReminders()};
  el("addReminder").onclick=()=>{const t=el("newReminderTime").value;if(!t){alert("Choisis une heure.");return}if((db.reminders||[]).includes(t)){alert("Cette heure de rappel existe déjà.");return}db.reminders.push(t);db.reminders.sort();persist();renderReminders()};
  el("enableNotifications").onclick=async()=>{if(!("Notification" in window)){el("notificationStatus").textContent="Les notifications ne sont pas prises en charge par ce navigateur.";return}try{const permission=await Notification.requestPermission();el("notificationStatus").textContent=permission==="granted"?"Notifications autorisées.":permission==="denied"?"Autorisation refusée. Tu peux la modifier dans les paramètres du navigateur.":"Autorisation non accordée.";if(permission==="granted"){db.remindersEnabled=true;persist();renderReminders()}}catch(e){el("notificationStatus").textContent="Impossible de demander l’autorisation des notifications."}};
+ el("testNotification").onclick=async()=>{try{await sendJournalNotification("Test du journal alimentaire","Les notifications fonctionnent sur cet appareil.","journal-alimentaire-test-"+Date.now());el("notificationStatus").textContent="Notification test envoyée. Si tu ne la vois pas, vérifie les autorisations de notifications Android pour Firefox/Chrome."}catch(e){el("notificationStatus").textContent="Échec du test. Autorise d’abord les notifications et vérifie que le journal est ouvert depuis son adresse HTTPS."}};
  el("resetEntry").onclick=()=>{refreshEntryTimes();document.querySelectorAll(".entrypert:checked,.entrysus:checked").forEach(x=>x.checked=false);closeFoodMenus();clearSymptomSelections();};
  el("saveObs").onclick=()=>{let status=selectedStatus(),notes=el("notes").value.trim();if(!Object.keys(status).length&&!notes){alert("Sélectionne au moins un indicateur ou ajoute une remarque.");return}addEvent("obs",{status,notes},getEntryTime("obsTime"));el("notes").value="";setStatuses();alert("Observation enregistrée.")};
  el("dayDate").onchange=()=>{const d=new Date(el("dayDate").value+"T12:00:00");if(!Number.isNaN(d.getTime()))monthCursor=new Date(d.getFullYear(),d.getMonth(),1);renderCalendar();renderDay()};el("analysisMetric").onchange=renderAnalysis;el("analysisWindow").onchange=renderTemporalAnalysis;el("compareDays").onclick=compareSelectedDays;el("dayContextDate").onchange=renderDayContext;el("saveDayContext").onclick=()=>{const d=el("dayContextDate").value;if(!d){alert("Choisis une date.");return}db.dayNotes=db.dayNotes||{};const note=el("dayContextNote").value.trim();if(note)db.dayNotes[d]=note;else delete db.dayNotes[d];persist();renderDayContext();alert("Commentaire enregistré.")};
@@ -432,6 +442,6 @@ function init(){
 }
 init();
 if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
-if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").then(()=>navigator.serviceWorker.ready).catch(()=>{const st=document.getElementById("notificationStatus");if(st)st.textContent="Service Worker indisponible : les notifications Android ne peuvent pas être envoyées.";});
 </script>
 </body></html>
